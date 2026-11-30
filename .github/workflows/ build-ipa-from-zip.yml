@@ -11,6 +11,7 @@ permissions:
 env:
 
   ORIGINAL_ZIP_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-v1/original.zip
+  ORIGINAL_ZIP_SHA256: 0dab517a805195b147d87603a4ab3bd748f43ac00130d4500ed4da6d2abbaf4d
   
   DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
   
@@ -32,15 +33,16 @@ jobs:
           
           zip="$RUNNER_TEMP/original.zip"
           
-          curl -fL --retry 3 -o "$zip" "$ORIGINAL_ZIP_URL"
+          curl -fL --retry 3 -o "$zip" "$ORIGINAL_ZIP_URL?source_sha=$ORIGINAL_ZIP_SHA256"
+          echo "$ORIGINAL_ZIP_SHA256  $zip" | shasum -a 256 -c -
           
           test -s "$zip"
           
-          unzip -tq "$zip" >/dev/null 2>&1 || echo 'ZIP test returned a warning; continuing with extraction.'
+          unzip -tq "$zip" >/dev/null
           
           mkdir -p "$RUNNER_TEMP/source"
           
-          unzip -q "$zip" -d "$RUNNER_TEMP/source" || true
+          unzip -q "$zip" -d "$RUNNER_TEMP/source"
           
           while [ "$(find "$RUNNER_TEMP/source" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')" = 1 ] && [ "$(find "$RUNNER_TEMP/source" -mindepth 1 -maxdepth 1 -type f | wc -l | tr -d ' ')" = 0 ]; do
           
@@ -74,7 +76,9 @@ jobs:
           
           if [ "$kind" = workspace ]; then container=(-workspace "$path"); else container=(-project "$path"); fi
           
-          scheme=$(xcodebuild "${container[@]}" -list 2>/dev/null | sed -n '/Schemes:/,$p' | tail -n +2 | sed 's/^[[:space:]]*//' | sed '/^$/d' | head -n 1)
+          schemes=$(xcodebuild "${container[@]}" -list 2>/dev/null | sed -n '/Schemes:/,$p' | tail -n +2 | sed 's/^[[:space:]]*//' | sed '/^$/d')
+          scheme=$(printf '%s\n' "$schemes" | grep -Fx '3106' | head -n 1 || true)
+          [ -n "$scheme" ] || scheme=$(printf '%s\n' "$schemes" | head -n 1)
           
           [ -n "$scheme" ] || { echo 'No Xcode scheme found.'; exit 1; }
           
