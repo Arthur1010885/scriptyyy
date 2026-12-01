@@ -11,7 +11,7 @@ permissions:
 env:
 
   ORIGINAL_ZIP_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-v1/original.zip
-  ORIGINAL_ZIP_SHA256: 0dab517a805195b147d87603a4ab3bd748f43ac00130d4500ed4da6d2abbaf4d
+  ORIGINAL_ZIP_SHA256: 0ca6f9040b2bcb49e128547ff2419538686c85ce70c8505a631b11ab2730bfbe
   
   DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
   
