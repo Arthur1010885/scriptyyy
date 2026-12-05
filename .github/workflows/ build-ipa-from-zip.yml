@@ -11,7 +11,7 @@ permissions:
 env:
 
   ORIGINAL_ZIP_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-v1/original.zip
-  ORIGINAL_ZIP_SHA256: 8745ae154562826ffbacb9ab376fa31dd6b7d87cb44e9ab1dea53a82d93779f1
+  ORIGINAL_ZIP_SHA256: 41afe64f6f50707a46e2c6fb7a114a46b9bb3900c2c96d0cbf3e91956afd54b
   
   DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
   
@@ -116,8 +116,7 @@ jobs:
             echo "Bundled $count local .3105 files in OfflinePatches"
             test "$count" -gt 0
           else
-            echo "Resources/OriginalStore not found in source ZIP."
-            exit 1
+            echo "No bundled Resources/OriginalStore in source ZIP; keeping the source's remote patch catalog."
           fi
       - name: Package unsigned IPA
       
