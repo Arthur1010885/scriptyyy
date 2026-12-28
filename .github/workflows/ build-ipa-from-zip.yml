@@ -10,7 +10,7 @@ permissions:
   
 env:
 
-  ORIGINAL_ZIP_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-fixed-catalog/original.zip
+  ORIGINAL_ZIP_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-twitch-branding/original.zip
   ORIGINAL_ZIP_SHA256: 2da0cae9753487b2aac0f6661eedf83f8f1156b1c745bc9fd2e4bf84c2e05249
   
   DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
