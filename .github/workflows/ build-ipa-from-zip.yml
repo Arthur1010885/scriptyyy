@@ -10,8 +10,8 @@ permissions:
   
 env:
 
-  ORIGINAL_ZIP_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-auto-password/Twitch-auto-password-source.zip
-  ORIGINAL_ZIP_SHA256: f30691bb3aea0ec06832ba5a4fd76d39c91554bada188e1a3a8ca2a23ea011ea
+  ORIGINAL_ZIP_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-twitch-screen/Twitch-tela-source.zip
+  ORIGINAL_ZIP_SHA256: 357bdd6e6e02bfc9a0ae74056d28e33097e306ad54a21052a257a539afb7cd78
   
   DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
   
