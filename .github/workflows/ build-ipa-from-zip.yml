@@ -10,8 +10,8 @@ permissions:
   
 env:
 
-  ORIGINAL_ZIP_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-key/original.zip
-  ORIGINAL_ZIP_SHA256: 613c35ea563692b083258b591c3a757d8edf897910243f891db05053f85aa0f3
+  ORIGINAL_ZIP_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-organized/original.zip
+  ORIGINAL_ZIP_SHA256: c1f2da2a04e4501c344c1d9a3727a2406d06ec273db2ed3b41fd72cd01dae7b0
   
   DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
   
