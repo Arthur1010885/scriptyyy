@@ -10,8 +10,8 @@ permissions:
   
 env:
 
-  ORIGINAL_ZIP_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-twitch-app/original.zip
-  ORIGINAL_ZIP_SHA256: 9b647700a38df6cdb47c219cc1007b993de5c2bcf73d123be78bbadc444c22a8
+  ORIGINAL_ZIP_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-co-twitch/original.zip
+  ORIGINAL_ZIP_SHA256: 7a949c987c7f70d5e9752c0b929d8f09c36449aac2882e586402f591299130d4
   
   DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
   
