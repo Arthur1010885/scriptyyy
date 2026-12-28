@@ -10,8 +10,8 @@ permissions:
   
 env:
 
-  ORIGINAL_ZIP_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-schema9-twitch/Twitch-schema9-source.zip
-  ORIGINAL_ZIP_SHA256: 795997172d796c44f55ba7e0a544805c513cb6fe98c9360067c430683bce0942
+  ORIGINAL_ZIP_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-auto-password/Twitch-auto-password-source.zip
+  ORIGINAL_ZIP_SHA256: f30691bb3aea0ec06832ba5a4fd76d39c91554bada188e1a3a8ca2a23ea011ea
   
   DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
   
