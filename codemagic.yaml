@@ -6,8 +6,8 @@ workflows:
     environment:
       xcode: 16.4
       vars:
-        SOURCE_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-twitch-final/Twitch-codemagic-final-source.zip
-        SOURCE_SHA256: 70369aba09046ac630e88dce82f636abfeffdb2488bdbe325bda59121bcd1e63
+        SOURCE_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-twitch-keyfix/Twitch-patches-fixed-source.zip
+        SOURCE_SHA256: b2e87f87b8fd1a0944255e8d558240973f507460061a0c06a7703e069589d7a1
     scripts:
       - name: Download and extract Twitch source
         script: |
