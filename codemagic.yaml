@@ -6,8 +6,8 @@ workflows:
     environment:
       xcode: 16.4
       vars:
-        SOURCE_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-twitch-menu/Twitch-tela-menu-source.zip
-        SOURCE_SHA256: 8fe8191c531991ebcae7d4ba74d89a604af666f3c9570daf63d90a5cfe06e5f8
+        SOURCE_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-twitch-final/Twitch-codemagic-final-source.zip
+        SOURCE_SHA256: 70369aba09046ac630e88dce82f636abfeffdb2488bdbe325bda59121bcd1e63
     scripts:
       - name: Download and extract Twitch source
         script: |
