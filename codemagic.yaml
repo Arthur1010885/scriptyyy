@@ -6,8 +6,8 @@ workflows:
     environment:
       xcode: 16.4
       vars:
-        SOURCE_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-twitch-keyfix/Twitch-external-catalog-source.zip
-        SOURCE_SHA256: 94ae0c9cada49fb69747d64e0fa51cda55ecd6b8bdd6c8f827bde024a36c991b
+        SOURCE_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-twitch-keyfix/Twitch-v4.0-source.zip
+        SOURCE_SHA256: ece86dcb5277987655840f322f82ae23a687b9d813fd9a5149b838088705ba00
     scripts:
       - name: Download and extract Twitch source
         script: |
@@ -66,8 +66,8 @@ workflows:
           test -n "$app"
           mkdir -p "$CM_BUILD_DIR/Payload"
           cp -R "$app" "$CM_BUILD_DIR/Payload/"
-          (cd "$CM_BUILD_DIR" && zip -qry "$CM_BUILD_DIR/Twitch-unsigned.ipa" Payload)
-          unzip -tq "$CM_BUILD_DIR/Twitch-unsigned.ipa"
+          (cd "$CM_BUILD_DIR" && zip -qry "$CM_BUILD_DIR/Twitch-v4.0.0-unsigned.ipa" Payload)
+          unzip -tq "$CM_BUILD_DIR/Twitch-v4.0.0-unsigned.ipa"
     artifacts:
-      - $CM_BUILD_DIR/Twitch-unsigned.ipa
+      - $CM_BUILD_DIR/Twitch-v4.0.0-unsigned.ipa
       - $CM_BUILD_DIR/xcodebuild.log
