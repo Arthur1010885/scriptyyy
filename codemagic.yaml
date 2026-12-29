@@ -6,8 +6,8 @@ workflows:
     environment:
       xcode: 16.4
       vars:
-        SOURCE_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-twitch-keyfix/Twitch-v4.0-source.zip
-        SOURCE_SHA256: ece86dcb5277987655840f322f82ae23a687b9d813fd9a5149b838088705ba00
+        SOURCE_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-twitch-keyfix/Twitch-v4.0-remote-only-source.zip
+        SOURCE_SHA256: 67ffe0216298931d0f565a9c2af2132ee7ca2cbf4eeec08994592d68210e1cdd
     scripts:
       - name: Download and extract Twitch source
         script: |
@@ -46,19 +46,14 @@ workflows:
             -archivePath "$CM_BUILD_DIR/Twitch.xcarchive" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" archive \
             2>&1 | tee "$CM_BUILD_DIR/xcodebuild.log"
-      - name: Bundle local patches and textures
+      - name: Verify remote-only patch mode
         script: |
           set -Eeuo pipefail
-          app=$(find "$CM_BUILD_DIR/Twitch.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' -print | head -n 1)
-          test -n "$app"
-          resources="$CM_BUILD_DIR/source/Resources/OriginalStore"
-          if [ -d "$resources" ]; then
-            mkdir -p "$app/OfflinePatches"
-            cp -R "$resources" "$app/OfflinePatches/"
-            count=$(find "$app/OfflinePatches" -type f \( -name '*.3105' -o -name '*.3106' \) | wc -l | tr -d ' ')
-            echo "Bundled $count local patch files"
-            test "$count" -gt 0
+          if find "$CM_BUILD_DIR/source" -type f \( -name '*.3105' -o -name '*.3106' \) | grep -q .; then
+            echo "Local patch files must not be bundled in the IPA."
+            exit 1
           fi
+          echo "Remote-only mode: no local patch files will be bundled."
       - name: Package unsigned IPA
         script: |
           set -Eeuo pipefail
