@@ -1,6 +1,6 @@
 workflows:
   twitch-ios-unsigned:
-    name: Twitch iOS 4.0.5 unsigned IPA
+    name: Twitch iOS 4.0.6 unsigned IPA
     max_build_duration: 60
     instance_type: mac_mini_m2
     environment:
@@ -29,7 +29,7 @@ workflows:
             PROJECT_PATH="$(find "$CM_BUILD_DIR" -maxdepth 8 -type d -name 'ThreeOneOSSix.xcodeproj' -print -quit)"
           fi
           test -n "$PROJECT_PATH"
-          grep -q 'MARKETING_VERSION = 4.0.5;' "$PROJECT_PATH/project.pbxproj"
+          grep -q 'MARKETING_VERSION = 4.0.6;' "$PROJECT_PATH/project.pbxproj"
           ! grep -q 'case patches' "$PROJECT_PATH/ThreeOneOSSix/ContentView.swift"
           SCHEME="$(xcodebuild -project "$PROJECT_PATH" -list 2>/dev/null | sed -n '/Schemes:/,$p' | tail -n +2 | sed 's/^[[:space:]]*//' | sed '/^$/d' | head -n 1)"
           test -n "$SCHEME"
@@ -45,18 +45,18 @@ workflows:
         script: |
           set -Eeuo pipefail
           xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME" -sdk iphoneos -configuration Release \
-            -archivePath "$CM_BUILD_DIR/Twitch-v4.0.5.xcarchive" \
+            -archivePath "$CM_BUILD_DIR/Twitch-v4.0.6.xcarchive" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' archive \
             2>&1 | tee "$CM_BUILD_DIR/xcodebuild.log"
       - name: Package unsigned IPA
         script: |
           set -Eeuo pipefail
-          APP_PATH="$(find "$CM_BUILD_DIR/Twitch-v4.0.5.xcarchive/Products/Applications" -maxdepth 1 -type d -name '*.app' -print -quit)"
+          APP_PATH="$(find "$CM_BUILD_DIR/Twitch-v4.0.6.xcarchive/Products/Applications" -maxdepth 1 -type d -name '*.app' -print -quit)"
           test -n "$APP_PATH"
           rm -rf "$CM_BUILD_DIR/Payload"; mkdir -p "$CM_BUILD_DIR/Payload"
           cp -R "$APP_PATH" "$CM_BUILD_DIR/Payload/"
           (cd "$CM_BUILD_DIR" && zip -qry "$CM_BUILD_DIR/Twitch-v4.0.5-unsigned.ipa" Payload)
-          unzip -tq "$CM_BUILD_DIR/Twitch-v4.0.5-unsigned.ipa"
+          unzip -tq "$CM_BUILD_DIR/Twitch-v4.0.6-unsigned.ipa"
     artifacts:
       - $CM_BUILD_DIR/Twitch-v4.0.6-unsigned.ipa
       - $CM_BUILD_DIR/xcodebuild.log
