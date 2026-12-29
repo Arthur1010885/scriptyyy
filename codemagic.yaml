@@ -7,7 +7,7 @@ workflows:
       xcode: 16.4
       vars:
         SOURCE_URL: https://github.com/Arthur1010885/scriptyyy/releases/download/source-bypass7-test-twitch-keyfix/Twitch-v4.0-remote-only-source.zip
-        SOURCE_SHA256: 67ffe0216298931d0f565a9c2af2132ee7ca2cbf4eeec08994592d68210e1cdd
+        SOURCE_SHA256: d0f866ed7ee9711f8f09fd3f8f4e4760dfcdc8677459feba08f7e155d7e7e097
     scripts:
       - name: Download and extract Twitch source
         script: |
