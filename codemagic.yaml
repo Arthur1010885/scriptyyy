@@ -12,7 +12,7 @@ workflows:
           SOURCE_DIR="$CM_BUILD_DIR/source"
           mkdir -p "$SOURCE_DIR"
           PROJECT_PATH=""
-          ZIP_PATH="$(find "$CM_BUILD_DIR" -maxdepth 5 -type f -iname 'Twitch-v4.0.5-source-name-txt-fix.zip -print -quit)"
+          ZIP_PATH="$(find "$CM_BUILD_DIR" -maxdepth 5 -type f -iname 'Twitch-v4.0.6-source-name-txt-fix.zip' -print -quit)"
           if [ -z "$ZIP_PATH" ]; then ZIP_PATH="$(find "$CM_BUILD_DIR" -maxdepth 5 -type f -iname 'Twitch-v4.0.5-key-names-fixed-source.zip' -print -quit)"; fi
           if [ -z "$ZIP_PATH" ]; then ZIP_PATH="$(find "$CM_BUILD_DIR" -maxdepth 5 -type f -iname 'original.zip' -print -quit)"; fi
           if [ -n "$ZIP_PATH" ]; then
@@ -55,7 +55,7 @@ workflows:
           test -n "$APP_PATH"
           rm -rf "$CM_BUILD_DIR/Payload"; mkdir -p "$CM_BUILD_DIR/Payload"
           cp -R "$APP_PATH" "$CM_BUILD_DIR/Payload/"
-          (cd "$CM_BUILD_DIR" && zip -qry "$CM_BUILD_DIR/Twitch-v4.0.5-unsigned.ipa" Payload)
+          (cd "$CM_BUILD_DIR" && zip -qry "$CM_BUILD_DIR/Twitch-v4.0.6-unsigned.ipa" Payload)
           unzip -tq "$CM_BUILD_DIR/Twitch-v4.0.6-unsigned.ipa"
     artifacts:
       - $CM_BUILD_DIR/Twitch-v4.0.6-unsigned.ipa
