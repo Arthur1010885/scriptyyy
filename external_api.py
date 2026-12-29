@@ -49,11 +49,6 @@ def character_name(path):
 def display_name(raw_name, character=None):
     name = clean_text(raw_name.rsplit(".", 1)[0])
     name = re.sub(r"\s*-\s*BYPASS7PROXY(?:\.3105|\.3106)?$", "", name, flags=re.IGNORECASE).strip()
-    if character and name.upper().startswith("TXT "):
-        # O personagem vem da pasta, não do filename. Assim o catálogo não
-        # confunde TXT EXPLICIT7 com o personagem SANTINO, por exemplo.
-        suffix = re.sub(r"^TXT\s*", "", name, flags=re.IGNORECASE).strip()
-        name = f"TXT {clean_text(character)} - {suffix}" if suffix else f"TXT {clean_text(character)}"
     return name
 
 
