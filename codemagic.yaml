@@ -1,110 +1,62 @@
 workflows:
   twitch-ios-unsigned:
-    name: Twitch iOS 4.0.6 unsigned IPA
+    name: Twitch iOS 4.0.8 unsigned IPA
     max_build_duration: 60
     instance_type: mac_mini_m2
     environment:
       xcode: 16.4
     scripts:
-      - name: Locate and prepare Twitch source
+      - name: Locate and extract Twitch source
         script: |
           set -Eeuo pipefail
-
           SOURCE_DIR="$CM_BUILD_DIR/source"
-          rm -rf "$SOURCE_DIR"
           mkdir -p "$SOURCE_DIR"
           PROJECT_PATH=""
-
-          # If the repository uses Git LFS, replace pointer files with binaries.
-          if command -v git-lfs >/dev/null 2>&1; then
-            git lfs pull || true
-          fi
-
-          # Prefer an already checked-out Xcode project.
-          DIRECT_PROJECT="$(find "$CM_BUILD_DIR" -maxdepth 5 -type d -name 'ThreeOneOSSix.xcodeproj' -print -quit)"
-          if [ -n "$DIRECT_PROJECT" ]; then
-            PROJECT_PATH="$DIRECT_PROJECT"
-          else
-            ZIP_PATH="$(find "$CM_BUILD_DIR" -maxdepth 5 -type f -iname 'Twitch-v4.0.6-source-name-txt-fix.zip' -print -quit)"
-            if [ -z "$ZIP_PATH" ]; then
-              ZIP_PATH="$(find "$CM_BUILD_DIR" -maxdepth 5 -type f -iname 'original.zip' -print -quit)"
-            fi
-
-            if [ -z "$ZIP_PATH" ]; then
-              echo 'ERROR: source not found.'
-              echo 'Upload Twitch-v4.0.6-source-name-txt-fix.zip or commit the Xcode project directly.'
-              exit 1
-            fi
-
-            echo "Using source archive: $ZIP_PATH"
-            if ! unzip -tq "$ZIP_PATH"; then
-              echo 'ERROR: the selected source file is not a valid ZIP archive.'
-              echo "Selected file: $ZIP_PATH"
-              file "$ZIP_PATH" || true
-              exit 1
-            fi
-
+          ZIP_PATH="$(find "$CM_BUILD_DIR" -maxdepth 5 -type f -iname 'Twitch-v4.0.8-source-name-txt-fix.zip' -print -quit)"
+          if [ -z "$ZIP_PATH" ]; then ZIP_PATH="$(find "$CM_BUILD_DIR" -maxdepth 5 -type f -iname 'Twitch-v4.0.5-key-names-fixed-source.zip' -print -quit)"; fi
+          if [ -z "$ZIP_PATH" ]; then ZIP_PATH="$(find "$CM_BUILD_DIR" -maxdepth 5 -type f -iname 'original.zip' -print -quit)"; fi
+          if [ -n "$ZIP_PATH" ]; then
+            test -n "$ZIP_PATH"
+            unzip -tq "$ZIP_PATH"
             unzip -q "$ZIP_PATH" -d "$SOURCE_DIR"
-            while [ "$(find "$SOURCE_DIR" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')" = "1" ] && [ "$(find "$SOURCE_DIR" -mindepth 1 -maxdepth 1 -type f | wc -l | tr -d ' ')" = "0" ]; do
-              dir="$(find "$SOURCE_DIR" -mindepth 1 -maxdepth 1 -type d -print -quit)"
-              shopt -s dotglob
-              mv "$dir"/* "$SOURCE_DIR/"
-              shopt -u dotglob
-              rmdir "$dir"
+            while [ "$(find "$SOURCE_DIR" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')" = 1 ] && [ "$(find "$SOURCE_DIR" -mindepth 1 -maxdepth 1 -type f | wc -l | tr -d ' ')" = 0 ]; do
+              dir="$(find "$SOURCE_DIR" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+              shopt -s dotglob; mv "$dir"/* "$SOURCE_DIR/" 2>/dev/null || true; shopt -u dotglob
+              rmdir "$dir" 2>/dev/null || true
             done
-
             PROJECT_PATH="$(find "$SOURCE_DIR" -maxdepth 8 -type d -name 'ThreeOneOSSix.xcodeproj' -print -quit)"
+          else
+            PROJECT_PATH="$(find "$CM_BUILD_DIR" -maxdepth 8 -type d -name 'ThreeOneOSSix.xcodeproj' -print -quit)"
           fi
-
           test -n "$PROJECT_PATH"
-          PROJECT_DIR="$(dirname "$PROJECT_PATH")"
-          PBXPROJ="$PROJECT_PATH/project.pbxproj"
-          test -f "$PBXPROJ"
-          grep -q 'MARKETING_VERSION = 4.0.6;' "$PBXPROJ"
-
-          SCHEME="$(xcodebuild -project "$PROJECT_PATH" -list 2>/dev/null | awk '/Schemes:/{found=1; next} found && NF {print $1; exit}')"
+          grep -q 'MARKETING_VERSION = 4.0.8;' "$PROJECT_PATH/project.pbxproj"
+          ! grep -q 'case patches' "$PROJECT_PATH/ThreeOneOSSix/ContentView.swift"
+          SCHEME="$(xcodebuild -project "$PROJECT_PATH" -list 2>/dev/null | sed -n '/Schemes:/,$p' | tail -n +2 | sed 's/^[[:space:]]*//' | sed '/^$/d' | head -n 1)"
           test -n "$SCHEME"
-
           echo "PROJECT_PATH=$PROJECT_PATH" >> "$CM_ENV"
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$CM_ENV"
           echo "SCHEME=$SCHEME" >> "$CM_ENV"
-          echo "Using project: $PROJECT_PATH"
-          echo "Using scheme: $SCHEME"
-
       - name: Verify remote-only source
         script: |
           set -Eeuo pipefail
           if find "$CM_BUILD_DIR/source" -type f \( -name '*.3105' -o -name '*.3106' \) | grep -q .; then
-            echo 'ERROR: local patch files found; VPS-only patch policy violated.'
-            exit 1
+            echo 'ERROR: local patch files found; fallback is forbidden.'; exit 1
           fi
-
       - name: Build unsigned archive
         script: |
           set -Eeuo pipefail
-          xcodebuild \
-            -project "$PROJECT_PATH" \
-            -scheme "$SCHEME" \
-            -sdk iphoneos \
-            -configuration Release \
-            -archivePath "$CM_BUILD_DIR/Twitch-v4.0.6.xcarchive" \
-            MARKETING_VERSION=4.0.6 \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY='' \
-            archive 2>&1 | tee "$CM_BUILD_DIR/xcodebuild.log"
-
+          xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME" -sdk iphoneos -configuration Release \
+            -archivePath "$CM_BUILD_DIR/Twitch-v4.0.8.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' archive \
+            2>&1 | tee "$CM_BUILD_DIR/xcodebuild.log"
       - name: Package unsigned IPA
         script: |
           set -Eeuo pipefail
-          APP_PATH="$(find "$CM_BUILD_DIR/Twitch-v4.0.6.xcarchive/Products/Applications" -maxdepth 1 -type d -name '*.app' -print -quit)"
+          APP_PATH="$(find "$CM_BUILD_DIR/Twitch-v4.0.8.xcarchive/Products/Applications" -maxdepth 1 -type d -name '*.app' -print -quit)"
           test -n "$APP_PATH"
-          rm -rf "$CM_BUILD_DIR/Payload"
-          mkdir -p "$CM_BUILD_DIR/Payload"
+          rm -rf "$CM_BUILD_DIR/Payload"; mkdir -p "$CM_BUILD_DIR/Payload"
           cp -R "$APP_PATH" "$CM_BUILD_DIR/Payload/"
-          (cd "$CM_BUILD_DIR" && zip -qry "$CM_BUILD_DIR/Twitch-v4.0.6-unsigned.ipa" Payload)
-          unzip -tq "$CM_BUILD_DIR/Twitch-v4.0.6-unsigned.ipa"
-
+          (cd "$CM_BUILD_DIR" && zip -qry "$CM_BUILD_DIR/Twitch-v4.0.8-unsigned.ipa" Payload)
+          unzip -tq "$CM_BUILD_DIR/Twitch-v4.0.8-unsigned.ipa"
     artifacts:
-      - $CM_BUILD_DIR/Twitch-v4.0.6-unsigned.ipa
+      - $CM_BUILD_DIR/Twitch-v4.0.8-unsigned.ipa
       - $CM_BUILD_DIR/xcodebuild.log
