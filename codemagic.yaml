@@ -59,6 +59,12 @@ workflows:
           set -Eeuo pipefail
           APP_PATH="$(find "$CM_BUILD_DIR/Twitch-v4.0.11-offline.xcarchive/Products/Applications" -maxdepth 1 -type d -name '*.app' -print -quit)"
           test -n "$APP_PATH"
+          if [ -d "$CM_BUILD_DIR/source/OfflinePatches" ]; then
+            mkdir -p "$APP_PATH/OfflinePatches"
+            cp -R "$CM_BUILD_DIR/source/OfflinePatches/." "$APP_PATH/OfflinePatches/"
+          fi
+          PATCH_COUNT="$(find "$APP_PATH/OfflinePatches" -type f -name '*.3105' 2>/dev/null | wc -l | tr -d ' ')"
+          test "$PATCH_COUNT" -eq 34
           rm -rf "$CM_BUILD_DIR/Payload"
           mkdir -p "$CM_BUILD_DIR/Payload"
           cp -R "$APP_PATH" "$CM_BUILD_DIR/Payload/"
