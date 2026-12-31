@@ -1,21 +1,19 @@
 workflows:
-  twitch-ios-4-0-11:
-    name: Twitch iOS 4.0.11 unsigned IPA
+  twitch-ios-unsigned:
+    name: Twitch iOS 4.0.4 unsigned IPA
     max_build_duration: 60
     instance_type: mac_mini_m2
     environment:
       xcode: 16.4
     scripts:
-      - name: Locate and extract Twitch 4.0.11 source
+      - name: Locate and extract Twitch v4.0.4 source
         script: |
           set -Eeuo pipefail
           SOURCE_DIR="$CM_BUILD_DIR/source"
           mkdir -p "$SOURCE_DIR"
           PROJECT_PATH=""
-          ZIP_PATH="$(find "$CM_BUILD_DIR" -maxdepth 6 -type f -iname 'Twitch-v4.0.11-offline.zip' -print -quit)"
-          if [ -z "$ZIP_PATH" ]; then
-            ZIP_PATH="$(find "$CM_BUILD_DIR" -maxdepth 6 -type f -iname 'Twitch-v4.0.11-offline-clean.zip' -print -quit)"
-          fi
+          ZIP_PATH="$(find "$CM_BUILD_DIR" -maxdepth 6 -type f -iname 'Twitch-v4.0.4-final-source.zip' -print -quit)"
+
           if [ -n "$ZIP_PATH" ]; then
             unzip -tq "$ZIP_PATH"
             unzip -q "$ZIP_PATH" -d "$SOURCE_DIR"
@@ -26,51 +24,44 @@ workflows:
               shopt -u dotglob
               rmdir "$dir" 2>/dev/null || true
             done
-            PROJECT_PATH="$(find "$SOURCE_DIR" -maxdepth 10 -type d -name '*.xcodeproj' -print -quit)"
+            PROJECT_PATH="$(find "$SOURCE_DIR" -maxdepth 10 -type d -name 'ThreeOneOSSix.xcodeproj' -print -quit)"
           else
-            PROJECT_PATH="$(find "$CM_BUILD_DIR" -maxdepth 10 -type d -name '*.xcodeproj' -print -quit)"
+            PROJECT_PATH="$(find "$CM_BUILD_DIR" -maxdepth 10 -type d -name 'ThreeOneOSSix.xcodeproj' -print -quit)"
           fi
+
           test -n "$PROJECT_PATH"
           PBXPROJ="$PROJECT_PATH/project.pbxproj"
-          if grep -q 'MARKETING_VERSION = 4.0.10;' "$PBXPROJ"; then
-            sed -i '' 's/MARKETING_VERSION = 4.0.10;/MARKETING_VERSION = 4.0.11;/g' "$PBXPROJ"
-          fi
+          grep -q 'MARKETING_VERSION = 4.0.4;' "$PBXPROJ"
+          grep -q 'https://bypass7proxy.vercel.app/api/public/validate' "$PROJECT_PATH/../ThreeOneOSSix/helpers/RemoteIntegration.swift" 2>/dev/null || grep -Rqs 'https://bypass7proxy.vercel.app/api/public/validate' "$(dirname "$PROJECT_PATH")/ThreeOneOSSix/helpers/RemoteIntegration.swift"
           SCHEME="$(xcodebuild -project "$PROJECT_PATH" -list 2>/dev/null | sed -n '/Schemes:/,$p' | tail -n +2 | sed 's/^[[:space:]]*//' | sed '/^$/d' | head -n 1)"
           test -n "$SCHEME"
           echo "PROJECT_PATH=$PROJECT_PATH" >> "$CM_ENV"
           echo "SCHEME=$SCHEME" >> "$CM_ENV"
-      - name: Verify offline package and catalog
+      - name: Verify remote-only source
         script: |
           set -Eeuo pipefail
-          test -d "$CM_BUILD_DIR/source/OfflinePatches" || true
-          if find "$CM_BUILD_DIR/source/OfflinePatches" -type f -name '*.3105' | grep -q .; then
-            echo "Offline .3105 packages found"
+          if find "$PROJECT_PATH/.." -type f \( -name '*.3105' -o -name '*.3106' \) | grep -q .; then
+            echo 'ERROR: local patch packages found; this build expects remote catalog delivery.'
+            exit 1
           fi
-          test -f "$CM_BUILD_DIR/source/OfflinePatches/catalog.json" || true
       - name: Build unsigned archive
         script: |
           set -Eeuo pipefail
           xcodebuild -project "$PROJECT_PATH" -scheme "$SCHEME" -sdk iphoneos -configuration Release \
-            -archivePath "$CM_BUILD_DIR/Twitch-v4.0.11-offline.xcarchive" \
+            -archivePath "$CM_BUILD_DIR/Twitch-v4.0.4.xcarchive" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' archive \
             2>&1 | tee "$CM_BUILD_DIR/xcodebuild.log"
       - name: Package unsigned IPA
         script: |
           set -Eeuo pipefail
-          APP_PATH="$(find "$CM_BUILD_DIR/Twitch-v4.0.11-offline.xcarchive/Products/Applications" -maxdepth 1 -type d -name '*.app' -print -quit)"
+          APP_PATH="$(find "$CM_BUILD_DIR/Twitch-v4.0.4.xcarchive/Products/Applications" -maxdepth 1 -type d -name '*.app' -print -quit)"
           test -n "$APP_PATH"
-          if [ -d "$CM_BUILD_DIR/source/OfflinePatches" ]; then
-            mkdir -p "$APP_PATH/OfflinePatches"
-            cp -R "$CM_BUILD_DIR/source/OfflinePatches/." "$APP_PATH/OfflinePatches/"
-          fi
-          PATCH_COUNT="$(find "$APP_PATH/OfflinePatches" -type f -name '*.3105' 2>/dev/null | wc -l | tr -d ' ')"
-          test "$PATCH_COUNT" -eq 34
           rm -rf "$CM_BUILD_DIR/Payload"
           mkdir -p "$CM_BUILD_DIR/Payload"
           cp -R "$APP_PATH" "$CM_BUILD_DIR/Payload/"
-          (cd "$CM_BUILD_DIR" && zip -qry "$CM_BUILD_DIR/Twitch-v4.0.11-offline.ipa" Payload)
-          unzip -tq "$CM_BUILD_DIR/Twitch-v4.0.11-offline.ipa"
+          (cd "$CM_BUILD_DIR" && zip -qry "$CM_BUILD_DIR/Twitch-v4.0.4-unsigned.ipa" Payload)
+          unzip -tq "$CM_BUILD_DIR/Twitch-v4.0.4-unsigned.ipa"
     artifacts:
-      - $CM_BUILD_DIR/Twitch-v4.0.11-offline.ipa
-      - $CM_BUILD_DIR/Twitch-v4.0.11-offline.xcarchive
+      - $CM_BUILD_DIR/Twitch-v4.0.4-unsigned.ipa
+      - $CM_BUILD_DIR/Twitch-v4.0.4.xcarchive
       - $CM_BUILD_DIR/xcodebuild.log
